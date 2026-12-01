@@ -33,6 +33,32 @@ from a fork, linked to a Meta Trac ticket.
   step runs before the theme is linked but still leaves it as the active
   theme: the later `theme activate` only warns that it is already active.
   → `studio-site.mjs` (requires a blueprint, `--blueprint`), `studio.md`
+- **WordPress/wordpress-playground#4615 is fixed in Playground CLI 3.1.66**
+  (2026-11-23), which includes #4621 ("Await defineConstant in the login
+  step") and #4675 ("Write boot constants only once per Playground server").
+  Retested from Intentionally Blank with the default 6 workers; Nilo closed
+  the issue with these results:
+  - The issue's blueprint (`login` + `defineWpConfigConsts`, default
+    method), 12 starts each: on 3.1.65, `consts.json` was invalid in 9 and
+    every start lost `SQLITE_JOURNAL_MODE` and ended in WAL; on 3.1.66, 0
+    of 12.
+  - The theme's blueprint without `rewrite-wp-config`, theme mounted, 6
+    starts each: on 3.1.65, `WP_DEBUG` was false in 4 and all 6 ended in
+    WAL; on 3.1.66, 0 of 6.
+
+  So the rule that every `defineWpConfigConsts` uses
+  `"method": "rewrite-wp-config"` (`references/playground.md`, the blueprint
+  templates) is only needed up to 3.1.65, unless the skill keeps it for
+  another reason (WP-CLI only sees constants written to `wp-config.php`).
+  To decide at review. Testing trap: on 3.1.66 the auto-login cookies are
+  set after a redirect, so a check that reads cookies only from the first
+  response wrongly reports that auto-login failed; follow redirects with a
+  cookie jar.
+  → `playground.md`: `rewrite-wp-config` kept, for another reason found while
+  checking this one: with the default method a persistent site loses the
+  constants from its second run on (see "WP-CLI on Playground instead of
+  Studio"). #4615 is described as history up to 3.1.65. The auto-login trap
+  is already covered by the cookie jar in `testing.md`.
 
 ## WP-CLI on Playground instead of Studio (November 2026)
 
@@ -861,6 +887,29 @@ releasing on GitHub and WordPress.org, with the developer away.
   *(WordPress.tv: the Meta repository's environment (November 2026))*
 
 ### Specific to that project or tool.
+
+- **WP-CLI 2.12.0 on PHP 8.5 printed deprecation notices.**
+  Homebrew's `php` is 8.5 now. WP-CLI's bundled `react/promise` uses `case
+  ...;`, deprecated in PHP 8.5, and the notice goes to standard output,
+  before the command's own output. WP-CLI fixed it in its nightly builds in
+  March 2026 ([wp-cli/wp-cli#6271](https://github.com/wp-cli/wp-cli/issues/6271)),
+  but 2.12.0 (May 2025) is still the latest stable release, and a request
+  for a patch release ([#6435](https://github.com/wp-cli/wp-cli/issues/6435))
+  is open with no date. Even the nightly still prints notices from its
+  bundled gettext during `i18n make-pot`
+  ([wp-cli/i18n-command#521](https://github.com/wp-cli/i18n-command/issues/521)).
+  Checked again on 2026-11-17: no new release. Nothing breaks: scripts that read
+  WP-CLI's output skip the notices, and Playground runs PHP 8.3, where they
+  don't appear. Check for a new stable release; when it ships, update and
+  see whether the notices are gone.
+  Fixed upstream: WP-CLI 3.0.0 and 3.0.1 came out on 2026-12-01, and the
+  three issues are closed. Tested with the 3.0.1 `.phar` on PHP 8.5.12: no
+  notices in `--info` or `i18n make-pot` (110 with 2.12.0), the same
+  `msgid`s in the POT (its header lines are now in alphabetical order), and
+  the skill's scripts work unchanged (`check-env.mjs`, `playground-wp.mjs`
+  with WP-CLI, Plugin Check and Theme Check). Nothing to change in the skill;
+  its scripts still skip notices before the JSON, for older installs.
+  *(WP-CLI on Playground instead of Studio (November 2026))*
 
 - **A sandbox of the host platform beats mocking it.** To test against
   CampTix, the blueprint installs the real plugin from one folder of the
