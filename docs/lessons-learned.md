@@ -9,6 +9,20 @@ When a lesson is reviewed, it moves to `lessons-applied.md`: to its main
 part once it is in the skill, or to "Reviewed, not in the skill" with the
 reason.
 
+## Setup of the developer's own computers (December 2026)
+
+- **Upgrading WP-CLI with Homebrew can bring a new PHP with a fresh
+  `php.ini`.** On macOS, `brew upgrade wp-cli` (2.12.0 to 3.0.1) also
+  upgraded PHP from 8.5 to 8.6, since the formula depends on `php`. Each
+  PHP minor version has its own `php.ini` (`/opt/homebrew/etc/php/8.6/`),
+  created from scratch, so the `memory_limit = 512M` set for 8.5 was gone:
+  back to 128M. `check-php.php` caught it (`NOT READY`), but `check-env.mjs`
+  said `READY`, since it only checks versions. After a `brew upgrade`, run
+  `check-php.php` again. With the limit fixed, `composer lint` and
+  `wp i18n make-pot` ran on PHP 8.6.0 without notices (Classic Honeypot
+  for CF7). Possible change for the skill: mention it in
+  `references/environment.md`, or have `check-env.mjs` run the PHP checks.
+
 ## Themes in the skill (November 2026)
 
 - **To check: Plugin Check 2.2.0 prints a PHP deprecation notice.** Running
