@@ -9,6 +9,49 @@ When a lesson is reviewed, it moves to `lessons-applied.md`: to its main
 part once it is in the skill, or to "Reviewed, not in the skill" with the
 reason.
 
+## A theme and a plugin in one repo (Pixi16, December 2026)
+
+- **The skill works on a repo that holds both a theme and a plugin, one
+  folder each.** Pixi16 keeps its block theme in `themes/pixi16/` and will
+  keep its plugin in `plugins/<slug>/`, next to docs that belong to neither.
+  Run from the repo root, `check-env.mjs` says the folder is neither a
+  plugin nor a theme (`NOT READY`); run from `themes/pixi16/` it finds the
+  theme and says `READY`. Each folder then works as a project of its own:
+  its own `blueprint.json`, `composer.json`, `phpcs.xml.dist` and
+  `.gitattributes`, `composer lint` and Playground started from it. Not
+  checked yet: `--theme-check` and `--plugin-check` build the zip with
+  `git archive HEAD` from the current folder, which should archive only
+  that subfolder, and the `.gitattributes` `export-ignore` lines of the
+  subfolder should apply. Possible change for the skill: a short section on
+  this layout, and a hint in `check-env.mjs` when the root has no project
+  but a subfolder does.
+- **Requests to Playground with curl loop on a 302 without a cookie jar.**
+  With a `login` step, every request redirects to the same URL to set the
+  auto-login cookies; curl without `-c`/`-b` never sends them back, so
+  every page is a 302 and `-L` loops until it gives up. A headless browser
+  keeps them on its own. With `curl -c jar -b jar` the pages answered 200.
+  Possible change for the skill: say it in `references/testing.md`.
+- **The Site Editor never reaches "network idle".** Playwright's
+  `waitUntil: 'networkidle'` timed out on `site-editor.php`. What worked:
+  wait for `load`, then for `wp.data.select('core/block-editor')
+  .getClientIdsWithDescendants()` to return blocks, then a few seconds.
+- **Invalid blocks in templates and patterns can be found without looking.**
+  In the Site Editor, every block whose `isValid` is `false` in
+  `wp.data.select('core/block-editor').getBlock(id)` is one the editor shows
+  as "unexpected or invalid content"; comparing its `originalContent` with
+  `wp.blocks.getSaveContent(name, attributes, innerBlocks)` shows what the
+  editor expected. The front end renders such blocks fine, so only this
+  check catches them. Example: a group with `style.dimensions.maxWidth`
+  (not a supported attribute) saved `max-width` inline, and the editor
+  dropped it. Possible change for the skill: a script that opens each
+  template and reports invalid blocks, for themes and for plugins that ship
+  block markup.
+- **`playground-wp.mjs` runs WP-CLI on a new disposable site, not on the
+  server that is running.** Reading `debug.log` through it to check the
+  site started with `server` reads an empty, fresh site (it said "no debug
+  log"). For a running disposable site, check the pages for PHP output
+  instead, or use a persistent site (`--site`), which both share.
+
 ## Setup of the developer's own computers (December 2026)
 
 - **Upgrading WP-CLI with Homebrew can bring a new PHP with a fresh
