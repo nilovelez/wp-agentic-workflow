@@ -9,6 +9,31 @@ When a lesson is reviewed, it moves to `lessons-applied.md`: to its main
 part once it is in the skill, or to "Reviewed, not in the skill" with the
 reason.
 
+## Maintenance release 1.0.3 (Classic Honeypot for CF7, December 2026)
+
+- **WordPress.org holds updates for 6 hours.** For some months now, the
+  plugin and theme directories wait 6 hours, as a security measure, before
+  offering a new version to sites. Right after the SVN commit, the plugin
+  API (`plugins/info/1.2`) already showed 1.0.3 and
+  `downloads.wordpress.org/plugin/<slug>.<version>.zip` answered 200 with
+  the right files, so those checks pass at once; sites only see the update
+  later. Possible change for the skill: say it in `references/release.md`,
+  next to the post-release checks, so nobody reads the delay as a failed
+  release or tells the user it is already rolled out.
+- **The Playground cookie-jar lesson above (Pixi16) happened again, on the
+  front end.** A smoke test that kept cookies only for the admin login got
+  a 302 on the public form page, so the honeypot field "was missing" and
+  every REST submission came back empty. A separate jar for the front-end
+  requests (`curl -L -c jar -b jar`, and `-b jar` on the REST posts) fixed
+  it. It also explains a "first run failed" on bender in November.
+- **The agent used an outdated Plugin Check recipe from its own memory.**
+  The project memory said Plugin Check needs a Studio site; the skill has
+  used `playground-wp.mjs --plugin-check` since 2026-11-16. The agent ran
+  `studio wp plugin check`, found Plugin Check missing on the Studio site
+  and asked to install it, until the developer pointed to the skill.
+  Possible change for the skill: in `SKILL.md`, say that the skill's
+  commands win over project notes or memory written before it.
+
 ## A theme and a plugin in one repo (Pixi16, December 2026)
 
 - **The skill works on a repo that holds both a theme and a plugin, one
