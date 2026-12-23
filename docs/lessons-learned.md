@@ -9,6 +9,29 @@ When a lesson is reviewed, it moves to `lessons-applied.md`: to its main
 part once it is in the skill, or to "Reviewed, not in the skill" with the
 reason.
 
+## Studio sites closed to other computers (Quevedo, December 2026)
+
+- **Since Studio 2.5.0 (2026-12-02), its sites can't be opened from another
+  computer.** The custom domain proxy closes every connection that doesn't
+  come from the computer running Studio, as a security measure
+  ([#6299](https://github.com/Automattic/studio/pull/6299),
+  [#6357](https://github.com/Automattic/studio/pull/6357)), so the hosts
+  line for other computers no longer helps. The IP address and port don't
+  work either: the site's server only listens on `localhost`. Checked on
+  bender with 2.5.0 and 2.7.1, over Tailscale and the LAN; there is no
+  setting to allow it.
+- **On macOS it looks like a network problem.** Port 80 is open on every
+  interface (`lsof` shows `*:80`), and the connection is reset right after
+  it is accepted. It is not the firewall or Tailscale.
+- **Use Playground when the developer is at another computer**, with
+  `--site-url` and the address from `site-address.mjs`. Studio is only for
+  working at the computer that runs it.
+- We asked for a per-site setting to allow it, off by default:
+  [Automattic/studio#7056](https://github.com/Automattic/studio/issues/7056).
+  Possible change for the skill: until that is solved, correct what
+  `references/studio.md` ("From another machine") and step 3 of `SKILL.md`
+  say about opening Studio sites from other computers.
+
 ## Maintenance release 1.0.3 (Classic Honeypot for CF7, December 2026)
 
 - **WordPress.org holds updates for 6 hours.** For some months now, the
