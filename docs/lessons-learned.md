@@ -9,6 +9,17 @@ When a lesson is reviewed, it moves to `lessons-applied.md`: to its main
 part once it is in the skill, or to "Reviewed, not in the skill" with the
 reason.
 
+## Linting JavaScript and CSS (Machete Share Block, December 2026)
+
+- **The skill only asks for the PHP linter.** `SKILL.md` says "Before every
+  commit that touches PHP: `composer lint`", and nothing asks for the same
+  with JavaScript and CSS, although the WordPress Coding Standards cover
+  them and a project with `@wordpress/scripts` already has `lint:js` and
+  `lint:css`. The block had 20 errors that nobody had noticed; they came up
+  by chance while adding a feature. Possible change for the skill: ask for
+  both commands before a commit that touches JS or CSS, when the project
+  has them, and describe them in `references/quality.md`.
+
 ## Studio sites closed to other computers (Quevedo, December 2026)
 
 - **Since Studio 2.5.0 (2026-12-02), its sites can't be opened from another
