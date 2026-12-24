@@ -79,6 +79,14 @@ reason.
   every page is a 302 and `-L` loops until it gives up. A headless browser
   keeps them on its own. With `curl -c jar -b jar` the pages answered 200.
   Possible change for the skill: say it in `references/testing.md`.
+- **Playground answers before the site is ready** (Machete Share Block,
+  December 2026). While it boots, the port is open and every request gets a
+  502, "WordPress is not ready yet". A loop that waits with plain `curl`
+  ends too early, and the tests run against nothing: use `curl -f`, or wait
+  for the "Ready!" line. Filling in the login form in Playwright also timed
+  out on a site whose blueprint has a `login` step: opening `/wp-admin/`
+  was enough. Possible change for the skill: say both in
+  `references/testing.md`.
 - **The Site Editor never reaches "network idle".** Playwright's
   `waitUntil: 'networkidle'` timed out on `site-editor.php`. What worked:
   wait for `load`, then for `wp.data.select('core/block-editor')
