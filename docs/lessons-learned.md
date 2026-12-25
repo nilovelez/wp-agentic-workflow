@@ -9,6 +9,24 @@ When a lesson is reviewed, it moves to `lessons-applied.md`: to its main
 part once it is in the skill, or to "Reviewed, not in the skill" with the
 reason.
 
+## Live preview on WordPress.org (Machete Share Block, December 2026)
+
+- **The skill doesn't cover the live preview button of the plugin's page.**
+  It needs `assets/blueprints/blueprint.json` in SVN, which is uploaded
+  without a new version. Committers then see a "Test Preview" button, and
+  make it public in the Advanced View of the plugin's page
+  ([handbook](https://developer.wordpress.org/plugins/wordpress-org/previews-and-blueprints/)).
+  It can be tested before uploading it: `https://playground.wordpress.net/#`
+  followed by the URL-encoded JSON.
+- **For a block, open the editor with the block already selected**, so that
+  its settings are visible. Three details: create the post with `import_id`
+  so that `landingPage` has a fixed ID; turn off the welcome guide in the
+  `persisted_preferences` user meta; and select the block with a small
+  must-use plugin that waits until the block is drawn in the canvas.
+  Selecting it as soon as it is in the `core/block-editor` store doesn't
+  work: the selection is lost while the editor loads. Possible change for
+  the skill: a section in `references/release.md` and a template.
+
 ## Linting JavaScript and CSS (Machete Share Block, December 2026)
 
 - **The skill only asks for the PHP linter.** `SKILL.md` says "Before every
