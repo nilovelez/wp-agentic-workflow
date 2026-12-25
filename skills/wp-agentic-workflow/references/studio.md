@@ -1,6 +1,6 @@
 # A site that stays running, with Studio
 
-For a site that has to stay running, with a fixed domain (`<slug>.local`): a site to show, to leave open for days, or to connect the MCP Adapter to. The plugin is linked from the repo, so the site always runs the code being edited. For the Studio CLI itself, see the official `studio-cli` skill.
+For a site that has to stay running, with a fixed domain (`<slug>.local`): a site to leave open for days, or to connect the MCP Adapter to. It only opens on the computer that runs it (see "From another computer"). The plugin is linked from the repo, so the site always runs the code being edited. For the Studio CLI itself, see the official `studio-cli` skill.
 
 Studio is recommended, not required. Playground covers everything else, persistent data and WP-CLI included (`playground.md`), and Plugin Check (`quality.md`). Use Studio only when the developer wants a site that stays up, and say first that starting it needs them at the computer (see "Start it").
 
@@ -52,9 +52,11 @@ studio wp --path <site> <command>
 
 It works with the site stopped. `studio wp shell` is not supported; use `studio wp eval`.
 
-## From another machine
+## From another computer
 
-Studio's proxy (ports 80 and 443) listens on all interfaces, so another computer only needs a line in its hosts file. Get this computer's address with `node <skill>/scripts/site-address.mjs` (the Tailscale IP if Tailscale is running, otherwise the LAN IP; run it every time). Every time the site is up, say: "The test site is at `http://<slug>.local/` (admin / password). From another computer, add `<address> <slug>.local` to its hosts file." The browser's "not secure" warning on plain HTTP is expected, and the site is not a secure context there (see `playground.md`).
+Studio sites can't be opened from another computer. Since Studio 2.5.0 (December 2026), its proxy closes every connection that doesn't come from the computer running it, as a security measure, and the site's own server only listens on `localhost`. A hosts line or the IP address and port don't help, and there is no setting to allow it (requested in [Automattic/studio#7056](https://github.com/Automattic/studio/issues/7056)).
+
+It looks like a network problem: port 80 is open and the connection is reset right after it is accepted. It is not the firewall or the VPN. When the developer is at another computer, use Playground with `--site-url` (see "Run it" in `playground.md`), with a persistent site if the data has to survive.
 
 ## Moving the repo
 

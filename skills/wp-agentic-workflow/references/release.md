@@ -131,6 +131,8 @@ The images of the plugin's page go in an `assets/` folder in the repo root, `exp
 | `banner-772x250.png`, `banner-1544x500.png` | Banner |
 | `screenshot-N.png` | One per entry in the readme's `== Screenshots ==`, in the same order |
 
+The live preview's blueprint goes there too, in `assets/blueprints/blueprint.json` (see "Live preview" below).
+
 Their sources go in an `assets-src/` folder, also `export-ignore`d, never in `assets/` (it is uploaded whole). Copy `templates/assets-src/` to the repo:
 
 - `icon.html` and `banner.html`: the icon and banner as web pages, designed at the large size. As they come, they are placeholders with the plugin name; design them later.
@@ -149,3 +151,14 @@ node screenshots.mjs http://<slug>.local    # or the Playground URL
 ```
 
 Add `node_modules/` to `.gitignore`.
+
+## Live preview
+
+The plugin's page can have a button that opens the plugin in Playground ([handbook](https://developer.wordpress.org/plugins/wordpress-org/previews-and-blueprints/)). It is optional, and good for plugins that show what they do in seconds.
+
+1. Write its blueprint in `assets/blueprints/blueprint.json`. It is not the repo's `blueprint.json`: nothing is mounted here, so it installs the plugin from WordPress.org (`installPlugin` with the `wordpress.org/plugins` resource), and it has no debug constants or test data. Point `landingPage` to the screen that best shows the plugin, with some sample content.
+2. Test it before uploading it: open `https://playground.wordpress.net/#` followed by the URL-encoded JSON.
+3. Upload it to the SVN `assets/` folder. It needs no new version of the plugin.
+4. The committers then see a "Test Preview" button on the plugin's page. Once it works there, a committer makes it public from the page's Advanced View. That is the developer's decision, and theirs to do.
+
+For a block, opening the editor with the block already selected shows its settings at once, but takes some work: see the [blueprint of Machete Social Share Block](https://plugins.svn.wordpress.org/machete-share-block/assets/blueprints/blueprint.json).

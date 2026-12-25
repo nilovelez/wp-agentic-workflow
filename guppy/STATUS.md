@@ -14,10 +14,15 @@ Written on macOS and not yet tested on Windows (there is no Windows machine at h
 
 - A child theme: it needs its parent theme installed, and neither the Playground mount, Studio nor Theme Check (`playground-wp.mjs --theme-check`) installs it. Untested; try it when a real child theme comes up, and write down what fails.
 
+## Upstream issues to check now and then
+
+- [Automattic/studio#7056](https://github.com/Automattic/studio/issues/7056): a per-site setting to open Studio sites from other computers, closed since Studio 2.5.0. Open, with no replies, on 2026-12-25. If it is solved, update "From another computer" in `references/studio.md` and step 3 of `SKILL.md`.
+
 ## Log
 
 Newest entries first. One per work session, brief.
 
+- 2026-12-25: December lessons reviewed and folded in: Studio sites only open on their own computer (since 2.5.0), so Playground is the one for a developer at another computer; JavaScript and CSS linting; the live preview on WordPress.org; repos with a theme and a plugin (tested, `check-env.mjs` names the subfolders); invalid blocks, waiting for Playground and the editor in `testing.md`. Still open: the PHP setup check in `check-env.mjs`, and the PHPCS report.
 - 2026-12-02: WP-CLI 3.0.1 installed with Homebrew on the Mac mini; it also upgraded PHP from 8.5 to 8.6, whose new `php.ini` had dropped `memory_limit` back to 128M (set to 512M again after `check-php.php` flagged it). Lint and POT generation work on PHP 8.6.0. Lesson added to the inbox. The PHPCS `trim()` notice also reproduces on PHPCS 4.0.4; the issue draft is with Nilo.
 - 2026-12-01: WP-CLI 3.0.1 tested before installing it (`.phar` in scratch, put first in the PATH): no PHP 8.5 notices, same POT strings, and the skill's scripts work unchanged; the WP-CLI lesson is closed. In Playground it runs with `display_errors` off, which hides the PHPCS `trim()` notice from Plugin Check without fixing it (noted in the inbox). The #4615 lesson from Intentionally Blank moved to the applied record. Homebrew still has 2.12.0.
 - 2026-11-23: `rewrite-wp-config` tested on 3.1.66 and kept, for another reason: with the default method a persistent Playground site loses the blueprint's constants from its second run on (they live in a per-run `consts.json`). `playground.md` updated; check constants with `SCRIPT_DEBUG`, since the CLI sets the `WP_DEBUG` ones itself.

@@ -33,6 +33,17 @@ For a block, name the sniff in both `phpcs:disable` and `phpcs:enable`. A bare `
 
 In a project that isn't yours, with errors in code you didn't write, check only the lines you change (the project's own command if it has one, such as `phpcs-changed`), and leave the other errors alone: fixing them makes the pull request harder to review.
 
+## JavaScript and CSS
+
+The WordPress Coding Standards cover JavaScript and CSS too, but PHPCS with WPCS only checks the PHP. A project built with `@wordpress/scripts` (most blocks) has the linters for them, usually as scripts in its `package.json`. Run them before a commit that touches those files, because nothing else reports their errors:
+
+```bash
+npm run lint:js     # wp-scripts lint-js
+npm run lint:css    # wp-scripts lint-style
+```
+
+If the project uses `@wordpress/scripts` but lacks these two scripts, offer to add them. Don't add a build tool only to lint a plugin that has none.
+
 ## Plugin Check
 
 The official tool of the WordPress.org plugin review team. Run it on what reviewers will get, the release zip, not on the repo: on the repo folder (including the plugin linked into the Studio site) it also flags development files (`.git`, `.claude`, `.github`, `vendor/`, `CLAUDE.md`, extra Markdown files, untracked folders) that never reach the zip.

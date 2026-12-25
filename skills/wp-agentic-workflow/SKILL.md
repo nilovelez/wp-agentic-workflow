@@ -20,6 +20,10 @@ Everything in this skill applies to themes too: where it says "plugin", read "pl
 - `screenshot.png` and `assets/` are part of the theme: both go in the zip (the template's `assets` lines in `.gitattributes` are for plugins, see `references/release.md`).
 - For how to write the theme itself (`theme.json`, templates, patterns), follow the official `wp-block-themes` skill.
 
+## A theme and a plugin in one repo
+
+Some repos hold several projects, one folder each (`themes/<slug>/`, `plugins/<slug>/`). Treat each folder as a repo root of its own: run the scripts and commands of this skill from it, and keep its own `blueprint.json`, `composer.json`, `phpcs.xml.dist` and `.gitattributes` there. The release works the same: run from that folder, `git archive HEAD` packs only that folder and follows its `.gitattributes`.
+
 ## WordPress standards
 
 These are WordPress standards, not preferences. Apply them to every change and point out when existing code doesn't follow them:
@@ -83,11 +87,11 @@ Three tools, from lightest to heaviest. Sites log in with `admin` / `password`.
 
 - **WP-CLI alone**, with no site, for tasks that only read the repo (`wp i18n make-pot`): `references/environment.md`.
 - **Playground**, for almost everything: a disposable site for day-to-day development and testing, a persistent site kept outside the repo when data has to survive, and WP-CLI on either one, Plugin Check included, without a web server (`scripts/playground-wp.mjs`). `references/playground.md`.
-- **Studio**, recommended but optional, only for a site that has to stay running with a fixed domain (to show, to leave open, for the MCP Adapter). Starting it needs the developer at the computer. `references/studio.md` and, optionally, `references/mcp-adapter.md`.
+- **Studio**, recommended but optional, only for a site that has to stay running with a fixed domain (to leave open, for the MCP Adapter). Starting it needs the developer at the computer, and its sites only open on that computer: for a developer who is at another one, use Playground. `references/studio.md` and, optionally, `references/mcp-adapter.md`.
 
-**Always say where the developer's test site is.** The developer is often at another computer, not the one running Claude Code. Every time a site starts for the developer, get this computer's address with `node <skill>/scripts/site-address.mjs` (the Tailscale IP if Tailscale is running, otherwise the LAN IP). Give the site's URL and, for a Studio domain, the hosts line for other computers. Sites you start only for your own tests run on `127.0.0.1` and are not given to anyone (see "One site, one address" in `references/testing.md`).
+**Always say where the developer's test site is.** The developer is often at another computer, not the one running Claude Code. Every time a Playground site starts for the developer, get this computer's address with `node <skill>/scripts/site-address.mjs` (the Tailscale IP if Tailscale is running, otherwise the LAN IP), start the site with it and give its URL. For a Studio site, say that it only opens on the computer that runs it. Sites you start only for your own tests run on `127.0.0.1` and are not given to anyone (see "One site, one address" in `references/testing.md`).
 
-> The test site is at http://my-plugin.local/ (admin / password). From another computer, add `100.101.102.103 my-plugin.local` to its hosts file.
+> The test site is at http://100.101.102.103:9400/ (admin / password).
 
 ### 4. Test
 
@@ -95,7 +99,7 @@ Test changes on a running site before handing them over, with HTTP requests or a
 
 ### 5. Quality
 
-Before every commit that touches PHP: `composer lint`. Before any release: Plugin Check on the extracted release zip (`node <skill>/scripts/playground-wp.mjs --plugin-check`), or Theme Check for a theme (`--theme-check`). Details in `references/quality.md`.
+Before every commit that touches PHP: `composer lint`. Before one that touches JavaScript or CSS: the project's `lint:js` and `lint:css`, if it has them. Before any release: Plugin Check on the extracted release zip (`node <skill>/scripts/playground-wp.mjs --plugin-check`), or Theme Check for a theme (`--theme-check`). Details in `references/quality.md`.
 
 ### 6. Release
 

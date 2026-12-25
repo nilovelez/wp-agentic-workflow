@@ -75,6 +75,27 @@ function findTheme( folder ) {
 }
 
 /**
+ * Returns the subfolders, up to three levels down, that hold a plugin or a
+ * theme: a repo can keep several projects, one folder each
+ * (themes/<slug>, plugins/<slug>, wp-content/themes/<slug>).
+ */
+function findProjectsBelow( folder, levels = 3 ) {
+	const projects = [];
+	for ( const entry of readdirSync( folder, { withFileTypes: true } ) ) {
+		if ( ! entry.isDirectory() || entry.name.startsWith( '.' ) || [ 'node_modules', 'vendor' ].includes( entry.name ) ) {
+			continue;
+		}
+		const subfolder = path.join( folder, entry.name );
+		if ( findPlugin( subfolder ) || findTheme( subfolder ) ) {
+			projects.push( subfolder );
+		} else if ( levels > 1 ) {
+			projects.push( ...findProjectsBelow( subfolder, levels - 1 ) );
+		}
+	}
+	return projects;
+}
+
+/**
  * Returns { type, name, mainFile, textDomain, slug } for the plugin or theme
  * in the folder, or { error } when it is neither, or both.
  */
@@ -85,6 +106,10 @@ export function findProject( folder ) {
 		return { error: `${ folder } has both a plugin header (${ plugin.mainFile }) and a theme header (style.css): open the plugin or the theme folder, not both` };
 	}
 	if ( ! plugin && ! theme ) {
+		const below = findProjectsBelow( folder ).map( ( project ) => path.relative( folder, project ) );
+		if ( below.length ) {
+			return { error: `${ folder } is not a plugin or a theme, but these subfolders are: ${ below.join( ', ' ) }. Work from the one you need, as if it were the repo root` };
+		}
 		return { error: `${ folder } is neither a plugin (a root PHP file with a "Plugin Name:" header) nor a theme (a root style.css with a "Theme Name:" header)` };
 	}
 	return plugin || theme;
