@@ -18,6 +18,7 @@ Written on macOS and not yet tested on Windows (there is no Windows machine at h
 
 - [Automattic/studio#7056](https://github.com/Automattic/studio/issues/7056): a per-site setting to open Studio sites from other computers, closed since Studio 2.5.0. Open, with no replies, on 2026-12-25. If it is solved, update "From another computer" in `references/studio.md` and step 3 of `SKILL.md`.
 - [PHPCSStandards/PHP_CodeSniffer#1607](https://github.com/PHPCSStandards/PHP_CodeSniffer/issues/1607): the `trim()` deprecation notice that Plugin Check 2.2.0 shows on Playground. Reported on 2026-12-25. Once a PHPCS release fixes it, ask Plugin Check to update its bundled PHPCS (3.13.6), and close the lesson in the inbox.
+- [vercel-labs/skills#3351](https://github.com/vercel-labs/skills/issues/3351): asks skills.sh to index the skill again and repeat its security audits, which date from 2026-11-04, before the `studio-site.mjs` fix (`354fa42`). Until then, installing or updating the skill shows a security warning. Requested on 2026-12-25; check the date of the audits on the [skill's page](https://skills.sh/nilovelez/wp-agentic-workflow/wp-agentic-workflow), since requests may be solved without a reply.
 
 ## Log
 
