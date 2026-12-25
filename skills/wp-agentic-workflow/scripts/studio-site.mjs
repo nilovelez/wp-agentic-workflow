@@ -65,7 +65,16 @@ if ( project.error ) {
 }
 // Where WordPress looks for it: wp-content/plugins/ or wp-content/themes/.
 const contentFolder = 'theme' === project.type ? 'themes' : 'plugins';
-const name = project.name;
+
+// The folder name and the project's name come from the repo, which may be
+// someone else's, and end up in a shell command (see studio() above): neither
+// can carry characters that a shell would run. A slug never has them; the name
+// is only the site's title in Studio, so they are removed from it.
+if ( ! /^[A-Za-z0-9._-]+$/.test( slug ) ) {
+	console.error( `The folder name "${ slug }" is not a valid slug: use only letters, numbers, dots, hyphens and underscores.` );
+	process.exit( 1 );
+}
+const name = project.name.replace( /[^\p{L}\p{N} ._-]/gu, '' ).trim() || slug;
 
 const blueprint = path.resolve( getOption( '--blueprint', path.join( repo, 'blueprint.json' ) ) );
 if ( ! existsSync( blueprint ) ) {
