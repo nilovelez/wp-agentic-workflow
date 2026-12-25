@@ -36,8 +36,9 @@ reason.
   to `trim(shell_exec("$which tty 2> $devnull"))` when `posix_isatty()`
   doesn't exist. Playground's PHP has no POSIX extension and no shell, so
   `shell_exec()` returns null. The code is unchanged on PHPCS `3.x` and
-  `4.x`, and nothing is reported yet; the report belongs in PHPCS first,
-  then a request to Plugin Check to update its bundled copy. With WP-CLI
+  `4.x` (reproduced with 3.13.6 and 4.0.4). Reported to PHPCS on
+  2026-12-25: [PHPCSStandards/PHP_CodeSniffer#1607](https://github.com/PHPCSStandards/PHP_CodeSniffer/issues/1607).
+  Once a release fixes it, ask Plugin Check to update its bundled copy. With WP-CLI
   3.0.1 (December 2026) the notice no longer shows, but the bug is still
   there: in Playground, WP-CLI 3.0.1 runs with `display_errors` off
   (2.12.0 sent errors to stderr), so `trim(null)` in `wp eval` is silent
