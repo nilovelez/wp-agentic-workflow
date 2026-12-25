@@ -11,9 +11,10 @@
  * Exit code: 0 if every required check passes, 1 otherwise.
  * It only reads: it never installs or changes anything.
  */
-import { execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { findProject } from './project.mjs';
 
 const platform = process.platform; // 'win32', 'darwin' or 'linux'.
@@ -202,6 +203,19 @@ addCheck( 'npm', 'npm / npx', true, null !== npmVersion, npmVersion || 'not foun
 const phpVersion = run( 'php -r "echo PHP_VERSION;"' );
 const phpOk = null !== phpVersion && isAtLeast( phpVersion, '7.4.0' );
 addCheck( 'php', 'PHP CLI', true, phpOk, phpVersion ? phpVersion + ( phpOk ? '' : ' (needs 7.4 or later)' ) : 'not found' );
+
+// PHP's configuration: php.ini, memory limit and extensions. A PHP update can
+// bring a new php.ini with the default values, so the version is not enough.
+if ( phpOk ) {
+	const checkPhp = path.join( path.dirname( fileURLToPath( import.meta.url ) ), 'check-php.php' );
+	const phpSetup = spawnSync( 'php', [ checkPhp ], { encoding: 'utf8' } );
+	const problems = ( phpSetup.stdout || '' )
+		.split( /\r?\n/ )
+		.filter( ( line ) => line.includes( '[FAIL]' ) )
+		.map( ( line ) => line.replace( '[FAIL]', '' ).trim().replace( /\s+/g, ' ' ) );
+	const phpSetupOk = 0 === phpSetup.status;
+	addCheck( 'phpSetup', 'PHP setup', true, phpSetupOk, phpSetupOk ? 'php.ini, memory limit and extensions' : ( problems.join( '; ' ) || 'the check failed' ) + `. To fix it, run: php "${ checkPhp }"` );
+}
 
 // WP-CLI: tasks on the repo alone (i18n), and, mounted into Playground, any
 // command on a test site. The .phar path is what scripts/playground-wp.mjs mounts.

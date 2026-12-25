@@ -26,7 +26,9 @@ It checks:
 | Chrome | WordPress.org screenshots and banners, headless browser tests | No |
 | Plugin or theme folder | Folder name = slug (Text Domain) | Yes |
 
-For PHP, also run `php <skill>/scripts/check-php.php`: it checks the version, `php.ini`, the extensions Composer and PHPCS need, and prints the `php.ini` lines to fix.
+For PHP, it also runs `scripts/check-php.php`, which checks `php.ini`, the memory limit and the extensions that Composer, PHPCS with WPCS, and WP-CLI need. When the "PHP setup" line fails, run `php <skill>/scripts/check-php.php` to see the `php.ini` lines to fix.
+
+A PHP that worked can fail this check after an update: each PHP minor version has its own `php.ini`, created with the default values (`memory_limit = 128M`), so the changes made for the previous version are lost. With Homebrew, updating another tool is enough: `brew upgrade wp-cli` can bring a new PHP with it. Check the environment again after updating.
 
 WP-CLI is used in two ways:
 

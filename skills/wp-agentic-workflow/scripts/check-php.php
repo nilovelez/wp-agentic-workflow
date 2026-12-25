@@ -22,6 +22,9 @@ $extensions = array(
 	'tokenizer' => array( true, 'PHPCS' ),
 	'xmlwriter' => array( true, 'PHPCS' ),
 	'simplexml' => array( true, 'PHPCS' ),
+	'filter'    => array( true, 'WPCS' ),
+	'libxml'    => array( true, 'WPCS' ),
+	'xmlreader' => array( true, 'WPCS' ),
 	'iconv'     => array( false, 'Composer, PHPCS (encoding)' ),
 	'intl'      => array( false, 'WP-CLI (some commands)' ),
 	'fileinfo'  => array( false, 'WP-CLI (media)' ),
@@ -63,10 +66,21 @@ $ini_file = php_ini_loaded_file();
 report( false !== $ini_file, 'php.ini', $ini_file ? $ini_file : 'none loaded (copy php.ini-development to php.ini)' );
 $failed = $failed || ! $version_ok || false === $ini_file;
 
-$extension_dir    = ini_get( 'extension_dir' );
-$extension_dir_ok = is_dir( $extension_dir );
-report( $extension_dir_ok, 'extension_dir', $extension_dir );
-if ( ! $extension_dir_ok ) {
+// The extensions folder only matters when a required extension is missing: a
+// PHP with its extensions built in (Homebrew's) works without that folder.
+$missing = array();
+foreach ( $extensions as $name => list( $required ) ) {
+	if ( $required && ! extension_loaded( $name ) ) {
+		$missing[] = $name;
+	}
+}
+$extension_dir = ini_get( 'extension_dir' );
+if ( is_dir( $extension_dir ) ) {
+	report( true, 'extension_dir', $extension_dir );
+} elseif ( ! $missing ) {
+	report( true, 'extension_dir', 'not needed: every required extension is loaded' );
+} else {
+	report( false, 'extension_dir', $extension_dir . ' (not found)' );
 	$fixes[] = 'extension_dir = "' . dirname( PHP_BINARY ) . DIRECTORY_SEPARATOR . 'ext"';
 	$failed  = true;
 }

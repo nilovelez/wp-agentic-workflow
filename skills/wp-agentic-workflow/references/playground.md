@@ -115,6 +115,15 @@ node <skill>/scripts/playground-wp.mjs --plugin-check
 - Changes made with WP-CLI on a persistent site show on its running server straight away.
 - On a persistent site, only the constants the blueprint wrote with `"method": "rewrite-wp-config"` are still there in later runs (see the rules above). Check them with `wp eval 'var_dump( SCRIPT_DEBUG );'`: `wp config get` doesn't find them on Playground, and `WP_DEBUG`, `WP_DEBUG_LOG` and `WP_DEBUG_DISPLAY` prove nothing, because the CLI seems to set them on its own.
 
+## PHP extensions
+
+Playground's PHP has most of the extensions a WordPress site uses, `imagick`, `gd` and `intl` included. Its PHP is compiled to WebAssembly, so a missing extension can't be installed with `pecl` or a system package. When the plugin needs one, in this order:
+
+1. **Check whether the plugin really needs the extension.** Playground has no `sodium`, but WordPress includes a replacement written in PHP: `sodium_crypto_secretbox()` and most of the other functions work, although `extension_loaded( 'sodium' )` is false (password hashing, `sodium_crypto_pwhash*()`, is the exception: it throws an error). A plugin should check for the function it uses, not for the extension. `igbinary` is missing too: it is a faster `serialize()`, and a plugin that uses it should work without it.
+2. **Turn it on, if the CLI has it**: `--redis`, `--memcached` and `--xdebug` are options of `server`.
+3. **Test on Studio**, whose PHP has `sodium` and `igbinary` (`studio.md`).
+4. **Load it with `--php-extension <manifest>`**, if there is a build of it for Playground. To build one, [`@php-wasm/compile-extension`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/compile-extension) compiles it from its source and needs Docker: offer it to the developer only if the other options don't work.
+
 ## Secure context
 
 **A site reached by IP over plain HTTP is not a secure context.** Browsers only expose some APIs on HTTPS or `localhost`: `crypto.subtle`, the clipboard API, service workers... On `http://<address>:9400` they are missing, while on a real site with HTTPS they are there, so a bug can show only on the test site, or only in production. If the plugin uses any of them, give it a fallback and also test it on a second Playground of your own, started without `--site-url` on another port, at `http://127.0.0.1:<port>` (see `testing.md`).

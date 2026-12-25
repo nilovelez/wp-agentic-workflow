@@ -8,6 +8,34 @@ WordPress development with Claude. Newest project first.
 Lessons that were reviewed and left out of the skill are at the end, with
 the reason.
 
+## Setup of the developer's own computers (December 2026)
+
+- **Upgrading WP-CLI with Homebrew can bring a new PHP with a fresh
+  `php.ini`.** On macOS, `brew upgrade wp-cli` (2.12.0 to 3.0.1) also
+  upgraded PHP from 8.5 to 8.6, since the formula depends on `php`. Each
+  PHP minor version has its own `php.ini` (`/opt/homebrew/etc/php/8.6/`),
+  created from scratch, so the `memory_limit = 512M` set for 8.5 was gone:
+  back to 128M. `check-php.php` caught it (`NOT READY`), but `check-env.mjs`
+  said `READY`, since it only checks versions. After a `brew upgrade`, run
+  `check-php.php` again. With the limit fixed, `composer lint` and
+  `wp i18n make-pot` ran on PHP 8.6.0 without notices (Classic Honeypot
+  for CF7). Possible change for the skill: mention it in
+  `references/environment.md`, or have `check-env.mjs` run the PHP checks.
+  → `check-env.mjs` (runs `check-php.php`), `environment.md`
+- **`check-php.php` failed on a PHP that worked.** Homebrew's PHP has its
+  extensions built in, and its `extension_dir` folder may not exist (it was
+  gone after a `brew cleanup`). The script now reports that folder only when
+  a required extension is missing. It also lacked the extensions WPCS
+  requires: `filter`, `libxml` and `xmlreader`.
+  → `check-php.php`
+- **Playground's PHP has no `sodium` or `igbinary`, and they can't be
+  installed the usual way.** It is compiled to WebAssembly. WordPress's own
+  PHP replacement covers most sodium functions, Studio has both extensions,
+  and the Playground CLI can load extensions compiled for it
+  (`--php-extension`); there is no ready-made build of these two that we
+  know of.
+  → `playground.md` ("PHP extensions")
+
 ## Live preview on WordPress.org (Machete Share Block, December 2026)
 
 - **The skill doesn't cover the live preview button of the plugin's page.**
