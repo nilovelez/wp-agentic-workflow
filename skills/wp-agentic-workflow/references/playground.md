@@ -64,6 +64,7 @@ Say: "The test site is at `http://<address>:9400/` (admin / password)." Test it 
 - `--mount-dir <host> <vfs>` instead of `--mount <host>:<vfs>`: on Windows `--mount` rejects drive-letter paths, and `--mount-dir` works everywhere (relative paths too).
 - In Git Bash on Windows, prefix the command with `MSYS_NO_PATHCONV=1` (see `environment.md`).
 - Login: `admin` / `password`.
+- **Playground's PHP has no `sodium` or `igbinary`**, and they can't be installed there. WordPress's own replacement covers most `sodium_*` functions. If the plugin needs the real extension, test it on Studio, which has both.
 - When you run it as a background task, give it the maximum timeout: with the default it is killed after a short while (30 minutes in Claude Code's case; the maximum is 2 hours).
 
 To test exactly what WordPress.org will get, build the release zip (see `release.md`), extract it outside the repo and mount the extracted folder instead of `.`.
@@ -114,15 +115,6 @@ node <skill>/scripts/playground-wp.mjs --plugin-check
 - Each run builds the site: about 15 seconds for a disposable site, about 5 for a persistent one.
 - Changes made with WP-CLI on a persistent site show on its running server straight away.
 - On a persistent site, only the constants the blueprint wrote with `"method": "rewrite-wp-config"` are still there in later runs (see the rules above). Check them with `wp eval 'var_dump( SCRIPT_DEBUG );'`: `wp config get` doesn't find them on Playground, and `WP_DEBUG`, `WP_DEBUG_LOG` and `WP_DEBUG_DISPLAY` prove nothing, because the CLI seems to set them on its own.
-
-## PHP extensions
-
-Playground's PHP has most of the extensions a WordPress site uses, `imagick`, `gd` and `intl` included. Its PHP is compiled to WebAssembly, so a missing extension can't be installed with `pecl` or a system package. When the plugin needs one, in this order:
-
-1. **Check whether the plugin really needs the extension.** Playground has no `sodium`, but WordPress includes a replacement written in PHP: `sodium_crypto_secretbox()` and most of the other functions work, although `extension_loaded( 'sodium' )` is false (password hashing, `sodium_crypto_pwhash*()`, is the exception: it throws an error). A plugin should check for the function it uses, not for the extension. `igbinary` is missing too: it is a faster `serialize()`, and a plugin that uses it should work without it.
-2. **Turn it on, if the CLI has it**: `--redis`, `--memcached` and `--xdebug` are options of `server`.
-3. **Test on Studio**, whose PHP has `sodium` and `igbinary` (`studio.md`).
-4. **Load it with `--php-extension <manifest>`**, if there is a build of it for Playground. To build one, [`@php-wasm/compile-extension`](https://github.com/WordPress/wordpress-playground/tree/trunk/packages/php-wasm/compile-extension) compiles it from its source and needs Docker: offer it to the developer only if the other options don't work.
 
 ## Secure context
 

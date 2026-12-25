@@ -34,7 +34,7 @@ the reason.
   and the Playground CLI can load extensions compiled for it
   (`--php-extension`); there is no ready-made build of these two that we
   know of.
-  → `playground.md` ("PHP extensions")
+  → `playground.md` ("Run it"), in one line: few plugins need them
 
 ## Live preview on WordPress.org (Machete Share Block, December 2026)
 
