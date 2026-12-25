@@ -23,10 +23,24 @@ reason.
   doesn't exist. Playground's PHP has no POSIX extension and no shell, so
   `shell_exec()` returns null. The code is unchanged on PHPCS `3.x` and
   `4.x` (reproduced with 3.13.6 and 4.0.4). Reported to PHPCS on
-  2026-12-25: [PHPCSStandards/PHP_CodeSniffer#1607](https://github.com/PHPCSStandards/PHP_CodeSniffer/issues/1607).
-  Once a release fixes it, ask Plugin Check to update its bundled copy. With WP-CLI
-  3.0.1 (December 2026) the notice no longer shows, but the bug is still
-  there: in Playground, WP-CLI 3.0.1 runs with `display_errors` off
-  (2.12.0 sent errors to stderr), so `trim(null)` in `wp eval` is silent
-  too. Not checked yet: whether that also hides the plugin's own warnings
-  during WP-CLI commands, and whether they still reach `debug.log`.
+  2026-12-25: [PHPCSStandards/PHP_CodeSniffer#1607](https://github.com/PHPCSStandards/PHP_CodeSniffer/issues/1607),
+  closed the same day. Its maintainer sees it as a problem of the
+  environment, not of PHPCS, but would handle the `null` as part of
+  [#1109](https://github.com/PHPCSStandards/PHP_CodeSniffer/issues/1109),
+  only in 4.x: 3.x just gets security fixes, until the end of 2026. Wrong
+  assumption: we suggested a fix in 3.x without checking whether it was
+  still supported.
+  So the fix has to come from Plugin Check, which bundles 3.13.6: reported
+  as [WordPress/plugin-check#1603](https://github.com/WordPress/plugin-check/issues/1603)
+  with two fixes tested in Playground (same results, no notice): add the
+  notice to the error handler Plugin Check already has for another PHPCS
+  notice, or leave `E_DEPRECATED` out of `error_reporting()` while PHPCS
+  runs. Not reading STDIN, the maintainer's other hint, isn't possible from
+  Plugin Check: PHPCS always checks it on the command line, except on
+  Windows.
+  With WP-CLI 3.0.1 (December 2026) the notice is still triggered but not
+  shown: it turns `display_errors` off after WordPress loads (2.12.0 sent
+  errors to stderr). To compare versions, count what reaches an error
+  handler set with `--require`, not what is printed. Not checked yet:
+  whether that also hides the plugin's own warnings during WP-CLI commands,
+  and whether they still reach `debug.log`.
