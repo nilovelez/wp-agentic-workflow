@@ -41,6 +41,4 @@ reason.
   With WP-CLI 3.0.1 (December 2026) the notice is still triggered but not
   shown: it turns `display_errors` off after WordPress loads (2.12.0 sent
   errors to stderr). To compare versions, count what reaches an error
-  handler set with `--require`, not what is printed. Not checked yet:
-  whether that also hides the plugin's own warnings during WP-CLI commands,
-  and whether they still reach `debug.log`.
+  handler set with `--require`, not what is printed.

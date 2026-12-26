@@ -36,6 +36,19 @@ the reason.
   know of.
   → `playground.md` ("Run it"), in one line: few plugins need them
 
+## Hidden PHP warnings in WP-CLI 3 (December 2026)
+
+- **WP-CLI 3 hides the PHP warnings of the plugin under test.** It turns
+  `display_errors` off when `WP_DEBUG_DISPLAY` is off, as in the blueprint
+  template; on Playground it did so even with `true` in the blueprint.
+  Measured with a plugin that raises four on purpose (on load, two on
+  `init`, one inside the command): 2.12.0 showed all four, 3.0.1 none, and
+  3.0.1 with `--debug` all but the deprecation. All of them reach
+  `debug.log`, which is lost with a disposable site. A file loaded with
+  `--require` can turn the display on again, but `--debug` is enough and
+  there is nothing to maintain.
+  → `testing.md` ("Read the debug log")
+
 ## Live preview on WordPress.org (Machete Share Block, December 2026)
 
 - **The skill doesn't cover the live preview button of the plugin's page.**

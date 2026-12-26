@@ -56,6 +56,8 @@ Show the problem before fixing it and its absence after. Add a throwaway mu-plug
 
 With `WP_DEBUG_LOG` on (the blueprint template sets it), PHP notices go to `wp-content/debug.log`. On a disposable Playground site it lives in the virtual file system, not on disk: the quickest way to read it is a throwaway PHP file in the mounted plugin folder that prints it, requested once and deleted right after. `scripts/playground-wp.mjs` can't read it: without `--site` it builds a new site, with an empty log of its own. On a persistent Playground site and on Studio it is a normal file in the site folder.
 
+WP-CLI 3 doesn't show the plugin's PHP warnings on a Playground site, nor on any site with `WP_DEBUG_DISPLAY` off, so a command can look clean when it isn't. Add `--debug` to see them (all but deprecations), or read `debug.log` afterwards on a site that is kept.
+
 Filter the log by the plugin's path before judging it. An old WordPress on a recent PHP (for example, WordPress 6.1 on PHP 8.2) fills it with deprecation notices from core itself.
 
 ## Check assumptions at the source

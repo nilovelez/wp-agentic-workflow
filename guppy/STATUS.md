@@ -24,6 +24,7 @@ Written on macOS and not yet tested on Windows (there is no Windows machine at h
 
 Newest entries first. One per work session, brief.
 
+- 2026-12-26: WP-CLI 3 hides the PHP warnings of the plugin under test (measured against 2.12.0); `testing.md` says to use `--debug` or read `debug.log`. Lesson moved to the applied record.
 - 2026-12-25: the PHPCS `trim()` notice won't be fixed in PHPCS 3.x (PHPCSStandards/PHP_CodeSniffer#1607 closed), so it is now reported to Plugin Check (WordPress/plugin-check#1603), with two fixes tested in Playground. Lesson in the inbox updated.
 - 2026-12-25: security fix in `studio-site.mjs`, reported by the skills.sh audit: a plugin name with shell characters could run a command when its Studio site was created (confirmed). The name is now cleaned and the folder name checked; the call to Studio is the same (compared on 9 projects with a fake `studio`).
 - 2026-12-25: December lessons reviewed and folded in: Studio sites only open on their own computer (since 2.5.0), so Playground is the one for a developer at another computer; JavaScript and CSS linting; the live preview on WordPress.org; repos with a theme and a plugin (tested, `check-env.mjs` names the subfolders); invalid blocks, waiting for Playground and the editor in `testing.md`. The PHPCS `trim()` notice is reported (PHPCSStandards/PHP_CodeSniffer#1607). `check-env.mjs` now runs `check-php.php` too, which no longer fails when only the extensions folder is missing; `playground.md` says which PHP extensions Playground lacks.
