@@ -9,6 +9,26 @@ When a lesson is reviewed, it moves to `lessons-applied.md`: to its main
 part once it is in the skill, or to "Reviewed, not in the skill" with the
 reason.
 
+## Machete (December 2026)
+
+- **Wrong assumption: a log path in the blueprint puts `debug.log` on
+  disk.** For a smoke test on several WordPress versions, the blueprint
+  set `WP_DEBUG_LOG` to `/wordpress/wp-content/logs/debug.log` and that
+  folder was mounted from disk. The folder stayed empty, and "debug.log
+  empty" was reported as a clean result in several runs. A probe page
+  showed why: `WP_DEBUG_LOG` was `true`, set by the CLI, and the log went
+  to `/wordpress/wp-content/debug.log` in the virtual file system.
+  `references/testing.md` already says where the log lives and how to read
+  it; it wasn't checked before the test.
+  What worked instead, without a throwaway PHP file in the plugin: start
+  the server with `--define WP_DEBUG_LOG /wordpress/wp-content/logs/debug.log`
+  and `--mount-dir <folder on disk> /wordpress/wp-content/logs`. The
+  `--define` wins over the CLI's value (`ini_get( 'error_log' )` returned
+  the new path), and the log is written to disk live for the whole test.
+  Checked with Playground CLI 3.1.72. Before trusting an empty log, write
+  a test notice (`trigger_error()` in the blueprint's `runPHP`) and check
+  that it arrives.
+
 ## Themes in the skill (November 2026)
 
 - **To check: Plugin Check 2.2.0 prints a PHP deprecation notice.** Running
