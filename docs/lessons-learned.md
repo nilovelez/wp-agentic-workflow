@@ -28,6 +28,16 @@ reason.
   Checked with Playground CLI 3.1.72. Before trusting an empty log, write
   a test notice (`trigger_error()` in the blueprint's `runPHP`) and check
   that it arrives.
+- **Outdated: background servers are not killed after two hours.**
+  `references/playground.md` says to give a Playground server run as a
+  background task the maximum timeout, because Claude Code kills it after
+  30 minutes by default and 2 hours at most. A review server was still
+  running and answering after more than 18 hours (Claude Code 2.1.358,
+  macOS, December 2026). The current description of the Bash tool gives a
+  maximum only for foreground commands, and says background commands keep
+  running across turns. The line has been in the skill since its first
+  version and reads as a limit of Playground, which it is not: the
+  developer understood it that way. It should be removed or corrected.
 
 ## Themes in the skill (November 2026)
 
